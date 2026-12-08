@@ -63,7 +63,22 @@ uaac target https://<uaa-host>
 #   or: credhub get -n /.../uaa_admin_client_secret   (cf-deployment var: uaa_admin_client_secret)
 uaac token client get admin -s <uaa_admin_client_secret>
 
-uaac curl '/oauth/clients?count=1000' \
+# uaac curl prints the request line and response headers before the JSON body, so
+# strip to the first { before jq. Without this, jq errors "Invalid numeric literal
+# at line 1, column 4" (it is trying to parse the "GET /oauth/..." header line).
+uaac curl '/oauth/clients?count=1000' | sed -n '/^{/,$p' \
+  | jq -r '.resources[]
+      | select(.redirect_uri != null and .redirect_uri != [])
+      | select((.authorized_grant_types|index("authorization_code")) or (.authorized_grant_types|index("implicit")))
+      | "\(.client_id)\t\(.redirect_uri)"'
+```
+
+If uaac's formatting still gets in the way, bypass it and hit the API directly with
+the token uaac already holds:
+
+```bash
+TOKEN=$(uaac context | awk '/access_token:/{print $2}')
+curl -sk "https://<uaa-host>/oauth/clients?count=1000" -H "Authorization: Bearer $TOKEN" \
   | jq -r '.resources[]
       | select(.redirect_uri != null and .redirect_uri != [])
       | select((.authorized_grant_types|index("authorization_code")) or (.authorized_grant_types|index("implicit")))
