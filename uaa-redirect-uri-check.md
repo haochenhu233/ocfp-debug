@@ -123,3 +123,27 @@ printf 'instance_groups:\n- name: uaa\n  jobs:\n  - name: uaa\n    properties: {
 ```
 
 Expect `matching_mode: legacy` under the uaa job properties in the output.
+
+## BOSH director UAA: not affected, and no enumeration needed
+
+The BOSH director runs its own UAA and also moves to 79.12.0, but the redirect-uri
+change does not affect it. You do not need the Step 1 enumeration for the director.
+
+Two reasons:
+
+1. The director UAA's clients (admin, bosh_cli, hm, nats, uaa_admin) all use
+   `client_credentials` or `password,refresh_token` grants. None use
+   `authorization_code` or `implicit`, so none use redirect_uri. `bosh login` is the
+   password grant, it sends username and password straight to the token endpoint with
+   no browser redirect.
+2. Unlike CF, director UAA clients are declared in bosh-deployment (`uaa.yml`), not
+   registered at runtime in a database. So the manifest is the complete, authoritative
+   list. There is no hidden runtime client.
+
+Confirm for your specific director (this catches any custom SSO or authorization_code
+client layered on via an ops file):
+
+```bash
+grep -rinE "redirect|authorization_code|implicit" <your-bosh-env-ops-dir>/
+# stock bosh-deployment: no matches, so the director UAA is clear for 79.12.0
+```
