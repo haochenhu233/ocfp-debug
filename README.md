@@ -18,6 +18,8 @@ internet. Where a command edits a deployment, read what it does before you run i
 
 - [uaa-redirect-uri-check.md](uaa-redirect-uri-check.md) : check whether the UAA
   79.0.0 exact redirect-uri matching will break logins, and the bridge opsfile if it would.
+- [verify-uaa-credhub-upgrade.md](verify-uaa-credhub-upgrade.md) : after the UAA and
+  CredHub CVE upgrade, verify it landed, the VMs are healthy, logins work, and the patched JRE is on the VM.
 - [system-metrics-noble-patch.md](system-metrics-noble-patch.md) : add `ubuntu-noble`
   to the jammy-only system-metrics and node_exporter addons so they run on noble VMs.
 - [yaml-without-yq.md](yaml-without-yq.md) : read and edit YAML on a bastion that has no yq.
