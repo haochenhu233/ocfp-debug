@@ -112,8 +112,16 @@ cf curl "/v3/apps/$app_guid/relationships/current_droplet" -X PATCH \
 
 ## Step 4: verify the swap landed and the app is still stopped
 
-Check the droplet, not `cf app`. `cf app` shows the buildpack you configured, not
-the one that actually staged. The droplet is the proof.
+`cf app` reads the buildpack from the current droplet, so once you point the app at
+the new droplet it shows the new version with no start needed. That is the quick
+check.
+
+```bash
+cf app "$app" | grep -A3 buildpack      # shows <target-version>, app still stopped
+```
+
+If you want the authoritative read straight from the droplet, or you are scripting
+the check, read the droplet directly.
 
 ```bash
 # the current droplet now carries the new buildpack
@@ -127,12 +135,13 @@ cf curl "/v3/apps/$app_guid" | jq -r '.state'     # expect STOPPED
 
 ## Step 5 (optional): prove it actually runs on the new buildpack, then re-stop
 
-Only if you want to confirm the new droplet boots. This starts the app, so do it on
-the test app alone and stop it again right after.
+Step 4 already confirms the droplet carries the new buildpack without starting
+anything. Do this step only if you also want to confirm the new droplet actually
+boots and the patched JRE is live. It starts the app, so do it on the test app alone
+and stop it again right after.
 
 ```bash
 cf start "$app"
-cf app "$app" | grep -A3 buildpack      # shows <target-version> on the running app
 # confirm the live JRE if this is a Java app
 cf ssh "$app" -c 'pid=$(pgrep -n -f java); exe=$(readlink -f /proc/$pid/exe); "$exe" -version'
 cf stop "$app"                          # back to the DR resting state
