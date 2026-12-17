@@ -60,7 +60,9 @@ if [ "${1:-}" = "--one" ]; then
   # state check: confirm the app carries the new buildpack AND stayed stopped
   state=$(cf curl "/v3/apps/$g" | jq -r '.state')
   ver=$(cf curl "/v3/apps/$g/droplets/current" | jq -r '.buildpacks[0].version')
-  if [ "$ver" = "$TARGET_VER" ] && [ "$state" = STOPPED ]; then
+  vernorm=${ver#v}                        # java-buildpack reports e.g. v5.1.4
+  tgtnorm=${TARGET_VER#v}
+  if [ "$vernorm" = "$tgtnorm" ] && [ "$state" = STOPPED ]; then
     echo "OK              $app  state=$state  droplet=$ver"
   else
     echo "WARN            $app  state=$state  droplet=$ver  (expected STOPPED / $TARGET_VER)"
