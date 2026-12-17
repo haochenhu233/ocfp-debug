@@ -25,3 +25,5 @@ internet. Where a command edits a deployment, read what it does before you run i
 - [yaml-without-yq.md](yaml-without-yq.md) : read and edit YAML on a bastion that has no yq.
 - [rebuild-stopped-app-droplet.md](rebuild-stopped-app-droplet.md) : rebuild a stopped
   app's droplet onto a new buildpack without starting it, for DR or standby foundations.
+  The script [scs-rebuild-stopped.sh](scs-rebuild-stopped.sh) does this in batch across
+  the SCS backing apps, with concurrency and a per-app state check in the log.
