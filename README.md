@@ -23,3 +23,5 @@ internet. Where a command edits a deployment, read what it does before you run i
 - [system-metrics-noble-patch.md](system-metrics-noble-patch.md) : add `ubuntu-noble`
   to the jammy-only system-metrics and node_exporter addons so they run on noble VMs.
 - [yaml-without-yq.md](yaml-without-yq.md) : read and edit YAML on a bastion that has no yq.
+- [rebuild-stopped-app-droplet.md](rebuild-stopped-app-droplet.md) : rebuild a stopped
+  app's droplet onto a new buildpack without starting it, for DR or standby foundations.
